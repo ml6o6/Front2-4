@@ -1,0 +1,41 @@
+services:
+  back:
+    build:
+      context: ./back
+    container_name: marketdesk-back
+    environment:
+      PORT: 3000
+      REDIS_URL: redis://redis:6379
+      CORS_ORIGIN: http://localhost:3101
+    ports:
+      - "3100:3000"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  front:
+    build:
+      context: ./front
+    container_name: marketdesk-front
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3001
+      REACT_APP_API_URL: http://localhost:3100
+      WDS_SOCKET_PORT: 3101
+    ports:
+      - "3101:3001"
+    depends_on:
+      - back
+    restart: unless-stopped
+
+  redis:
+    image: redis:latest
+    container_name: marketdesk-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+volumes:
+  redis_data:
